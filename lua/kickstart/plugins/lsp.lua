@@ -209,7 +209,7 @@ return { -- LSP Configuration & Plugins
     local servers = {
       -- clangd = {},
       gopls = {},
-      -- pyright = {},
+      pyright = {},
       rust_analyzer = {},
       -- ... etc. See `:help lspconfig-all` for a list of all the pre-configured LSPs
       --
@@ -234,7 +234,8 @@ return { -- LSP Configuration & Plugins
           },
         },
       },
-      -- ['csharp_ls@0.6.0'] = {},
+      -- ['csharp-language-server@0.10.0'] = {},
+      angularls = { filetypes = { 'html', 'typescriptreact', 'typescript.tsx' } },
       rubocop = {},
       ruby_lsp = {
         on_attach = function(client, buffer)
