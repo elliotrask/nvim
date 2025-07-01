@@ -52,6 +52,10 @@ return { -- Fuzzy Finder (files, lsp, etc)
         file_ignore_patterns = {
           'Pods/',
           '.git/',
+          'node_modules/',
+          'bin/',
+          '.angular/',
+          'obj/',
         },
       },
       pickers = {
