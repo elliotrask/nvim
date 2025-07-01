@@ -38,8 +38,8 @@ vim.keymap.set('n', 'n', 'nzz')
 vim.keymap.set('v', '%', '%zz')
 
 vim.keymap.set('n', '<leader>e', vim.cmd.Ex, { desc = 'File [E]xplorer' })
-vim.keymap.set('n', '<leader>rt', [[:%s/\<<C-r><C-w>\>/<C-r><C-w>/gI<Left><Left><Left>]], { desc = '[R]ename [T]ext' })
-vim.keymap.set('n', '<leader>rw', [[:%s/\<<C-r><C-a>\>/<C-r><C-a>/gI<Left><Left><Left>]], { desc = '[R]ename [W]ord' })
+vim.keymap.set('n', '<leader>rt', [[:%s/\<<C-r><C-w>\>//gI<Left><Left><Left>]], { desc = '[R]ename [T]ext' })
+vim.keymap.set('n', '<leader>rw', [[:%s/\<<C-r><C-a>\>//gI<Left><Left><Left>]], { desc = '[R]ename [W]ord' })
 
 vim.keymap.set('v', '<S-down>', ":m '>+1<CR>gv=gv")
 vim.keymap.set('v', '<S-up>', ":m '<-2<CR>gv=gv")
