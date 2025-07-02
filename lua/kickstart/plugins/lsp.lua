@@ -263,6 +263,7 @@ return { -- LSP Configuration & Plugins
     })
     require('mason-tool-installer').setup { ensure_installed = ensure_installed }
 
+
     -- Custom Angular Language Server setup
     local configs = require('lspconfig.configs')
     if not configs.angularls then
@@ -276,6 +277,9 @@ return { -- LSP Configuration & Plugins
       }
     end
     require('lspconfig').angularls.setup{}
+
+    -- Setup C# Language Server with dynamic version selection
+    require('custom.csharp-lsp').setup()
 
     require('mason-lspconfig').setup {
       ensure_installed = {},
