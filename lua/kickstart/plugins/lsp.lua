@@ -235,7 +235,6 @@ return { -- LSP Configuration & Plugins
         },
       },
       -- ['csharp-language-server@0.10.0'] = {},
-      angularls = { filetypes = { 'html', 'typescriptreact', 'typescript.tsx' } },
       rubocop = {},
       ruby_lsp = {
         on_attach = function(client, buffer)
@@ -263,6 +262,20 @@ return { -- LSP Configuration & Plugins
       'stylua', -- Used to format Lua code
     })
     require('mason-tool-installer').setup { ensure_installed = ensure_installed }
+
+    -- Custom Angular Language Server setup
+    local configs = require('lspconfig.configs')
+    if not configs.angularls then
+      configs.angularls = {
+        default_config = {
+          cmd = { 'npx', '@angular/language-server', '--stdio' },
+          filetypes = { 'typescript', 'html', 'typescriptreact', 'typescript.tsx' },
+          root_dir = require('lspconfig.util').root_pattern('angular.json', 'project.json'),
+          settings = {}
+        }
+      }
+    end
+    require('lspconfig').angularls.setup{}
 
     require('mason-lspconfig').setup {
       ensure_installed = {},
