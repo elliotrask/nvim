@@ -279,7 +279,9 @@ return { -- LSP Configuration & Plugins
     require('lspconfig').angularls.setup{}
 
     -- Setup C# Language Server with dynamic version selection
-    require('custom.csharp-lsp').setup()
+    if vim.fn.executable 'dotnet' == 1 then
+      require('custom.csharp-lsp').setup()
+    end
 
     require('mason-lspconfig').setup {
       ensure_installed = {},

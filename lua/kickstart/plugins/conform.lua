@@ -49,6 +49,8 @@ return { -- Autoformat
       css = { 'prettier', stop_after_first = true },
       scss = { 'prettier', stop_after_first = true },
       html = { 'prettier', stop_after_first = true },
+      sh = { 'shfmt' },
+      bash = { 'shfmt' },
     },
   },
 }

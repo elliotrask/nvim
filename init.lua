@@ -28,6 +28,8 @@ require('lazy').setup({
 
   { import = 'custom.plugins' },
 }, {
+  -- Own plugins: use ~/dev/nvim-plugins/<name> if it exists, else clone from GitHub
+  dev = { path = '~/dev/nvim-plugins', patterns = { 'elliotrask' }, fallback = true },
   ui = {
     -- If you are using a Nerd Font: set icons to an empty table which will use the
     -- default lazy.nvim defined Nerd Font icons, otherwise define a unicode icons table
@@ -48,9 +50,6 @@ require('lazy').setup({
     },
   },
 })
-
--- Load hiragana flashcards
-require('custom.hiragana').setup()
 
 -- The line beneath this is called `modeline`. See `:help modeline`
 -- vim: ts=2 sts=2 sw=2 et

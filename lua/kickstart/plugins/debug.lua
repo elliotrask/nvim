@@ -39,11 +39,10 @@ return {
 
       -- You'll need to check that you have the required things installed
       -- online, please don't ask me how to install them :)
-      ensure_installed = {
-        -- Update this to ensure that you have the debuggers for the langs you want
-        'delve',
-        'netcoredbg',
-      },
+      ensure_installed = vim.list_extend(
+        { 'delve' },
+        vim.fn.executable 'dotnet' == 1 and { 'netcoredbg' } or {}
+      ),
     }
 
     -- Basic debugging keymaps, feel free to change to your liking!
