@@ -22,7 +22,7 @@ inside the dotfiles repo but not part of it. nvim itself is pinned by mise in `~
 
 ## Keys
 - Movement has **both arrows and hjkl** (Colemak-DH arrow layer on the Voyager, QWERTY laptop).
-  - `Ctrl` + arrows/hjkl: nvim splits (`lua/remaps.lua`).
+  - `Ctrl` + arrows: nvim splits (`lua/remaps.lua`). **Not Ctrl-hjkl**: `Ctrl-L` clears multicursors (0.13).
   - `Alt` + arrows/hjkl: splits **and** tmux panes via vim-tmux-navigator. The tmux half lives in
     `~/.config/tmux/tmux.conf` (`is_vim` + `M-…` binds) — change both together.
 - Insert-mode `Ctrl-h/l` belong to nvim-cmp; don't rebind them globally.
