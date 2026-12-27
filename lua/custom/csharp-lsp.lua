@@ -175,34 +175,22 @@ end
 
 -- Setup function to configure the C# LSP
 function M.setup()
-  local configs = require 'lspconfig.configs'
-
-  -- Disable the built-in csharp_ls to avoid conflicts
-  if not configs.csharp_ls then
-    configs.csharp_ls = {
-      default_config = {
-        cmd = { 'true' }, -- Dummy command that does nothing
-        filetypes = {}, -- No filetypes so it never starts
-      },
-    }
-  end
-
-  if not configs.csharp_ls_dynamic then
-    configs.csharp_ls_dynamic = {
-      default_config = {
-        cmd = { vim.fn.stdpath 'data' .. '/mason/bin/csharp-ls' }, -- Default fallback
-        filetypes = { 'cs' },
-        -- Look for .sln first, then .csproj, then global.json
-        root_dir = require('lspconfig.util').root_pattern('*.sln', '*.csproj', 'global.json'),
-        settings = {},
-        on_new_config = function(new_config, new_root_dir)
-          new_config.cmd = get_csharp_cmd(new_root_dir)
-        end,
-      },
-    }
-  end
-  require('lspconfig').csharp_ls_dynamic.setup {
+  vim.lsp.config('csharp_ls_dynamic', {
+    -- the csharp-ls version is picked per project (global.json / TargetFramework)
+    cmd = function(dispatchers, config)
+      return vim.lsp.rpc.start(get_csharp_cmd(config.root_dir), dispatchers, { cwd = config.root_dir })
+    end,
+    filetypes = { 'cs' },
+    root_dir = function(bufnr, on_dir)
+      local root = vim.fs.root(bufnr, function(name)
+        return name:match '%.sln$' or name:match '%.csproj$' or name == 'global.json'
+      end)
+      if root then
+        on_dir(root)
+      end
+    end,
     handlers = {
+      -- cap diagnostics: big solutions flood the buffer otherwise
       ['textDocument/publishDiagnostics'] = function(err, result, ctx, config)
         if result and result.diagnostics and #result.diagnostics > 50 then
           result.diagnostics = vim.list_slice(result.diagnostics, 1, 50)
@@ -210,7 +198,8 @@ function M.setup()
         vim.lsp.diagnostic.on_publish_diagnostics(err, result, ctx, config)
       end,
     },
-  }
+  })
+  vim.lsp.enable 'csharp_ls_dynamic'
 end
 
 return M

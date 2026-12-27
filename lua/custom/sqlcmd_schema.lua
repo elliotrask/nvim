@@ -1,4 +1,4 @@
--- nvim-cmp source: tables/columns from the current sqlcmd connection.
+-- Table/column schema of the current sqlcmd connection (completion: sqlcmd_blink.lua).
 -- Schema is fetched once per server/db, cached in memory and on disk
 -- (stdpath('cache')/sqlcmd/*.json). :SqlSchemaRefresh refetches.
 local sqlcmd = require 'custom.sqlcmd'
@@ -165,88 +165,7 @@ end
 
 M.resolve_table = resolve_table
 
-local source = {}
-
-function source.new()
-  return setmetatable({}, { __index = source })
-end
-
-function source:is_available()
-  local c = vim.bo.filetype == 'sql' and sqlcmd.current_connection(0)
-  return c and c.database ~= nil and c.database ~= '' or false
-end
-
-function source:get_trigger_characters()
-  return { '.' }
-end
-
-function source:get_keyword_pattern()
-  return [[\k\+]]
-end
-
-function source:complete(params, callback)
-  local conn = sqlcmd.current_connection(0)
-  if not conn then
-    return callback {}
-  end
-  local bufnr = vim.api.nvim_get_current_buf()
-  local before = params.context.cursor_before_line
-  local kinds = require('cmp.types').lsp.CompletionItemKind
-
-  -- Completion never fetches: the header may still be half-typed. Fetches happen on save,
-  -- after a successful query, or via <leader>xr / <leader>xt / K.
-  local data = M.peek(conn)
-  if not data then
-    return callback {}
-  end
-  do
-    local items = {}
-    local qualifier = before:match '([%w_%[%]]+)%.[%w_]*$'
-    if qualifier then
-      local q = qualifier:lower():gsub('[%[%]]', '')
-      -- schema.  -> tables in that schema
-      for _, t in pairs(data.tables) do
-        if t.schema:lower() == q then
-          table.insert(items, { label = t.name, kind = t.view and kinds.Interface or kinds.Class, detail = t.schema })
-        end
-      end
-      -- alias. / table.  -> columns
-      if #items == 0 then
-        local t = resolve_table(data.tables, qualifier, bufnr)
-        for _, c in ipairs(t and t.columns or {}) do
-          table.insert(items, { label = c.name, kind = kinds.Field, detail = c.type .. '  (' .. t.name .. ')' })
-        end
-      end
-    else
-      for full, t in pairs(data.tables) do
-        local cols = {}
-        for _, c in ipairs(t.columns) do
-          table.insert(cols, ('- %s `%s`'):format(c.name, c.type))
-        end
-        table.insert(items, {
-          label = t.name,
-          filterText = t.name,
-          insertText = t.schema == 'dbo' and t.name or full,
-          kind = t.view and kinds.Interface or kinds.Class,
-          detail = full .. (t.view and ' (view)' or ''),
-          documentation = { kind = 'markdown', value = table.concat(cols, '\n') },
-        })
-      end
-    end
-    callback { items = items, isIncomplete = false }
-  end
-end
-
 function M.setup()
-  local ok, cmp = pcall(require, 'cmp')
-  if not ok then
-    return
-  end
-  cmp.register_source('sqlcmd', source.new())
-  cmp.setup.filetype('sql', {
-    sources = cmp.config.sources({ { name = 'sqlcmd' }, { name = 'nvim_lsp' }, { name = 'luasnip' } }, { { name = 'path' } }),
-  })
-
   vim.api.nvim_create_user_command('SqlSchemaRefresh', function()
     local conn = sqlcmd.current_connection(0)
     if not conn then

@@ -10,9 +10,12 @@ return { -- LSP Configuration & Plugins
     -- NOTE: `opts = {}` is the same as calling `require('fidget').setup({})`
     { 'j-hui/fidget.nvim', opts = {} },
 
-    -- `neodev` configures Lua LSP for your Neovim config, runtime and plugins
-    -- used for completion, annotations and signatures of Neovim apis
-    { 'folke/neodev.nvim', opts = {} },
+    -- `lazydev` (replaces neodev) configures lua_ls for your Neovim config, runtime and plugins
+    {
+      'folke/lazydev.nvim',
+      ft = 'lua',
+      opts = { library = { { path = '${3rd}/luv/library', words = { 'vim%.uv' } } } },
+    },
   },
   config = function()
     -- Brief aside: **What is LSP?**
@@ -141,15 +144,6 @@ return { -- LSP Configuration & Plugins
       end,
     })
 
-    vim.api.nvim_create_autocmd('FileType', {
-      pattern = 'ruby',
-      callback = function()
-        vim.lsp.start {
-          name = 'rubocop',
-          cmd = { 'bundle', 'exec', 'rubocop', '--lsp' },
-        }
-      end,
-    })
     --
     -- vim.api.nvim_create_autocmd('BufWritePre', {
     --   pattern = '*.rb',
@@ -162,8 +156,7 @@ return { -- LSP Configuration & Plugins
     --  By default, Neovim doesn't support everything that is in the LSP specification.
     --  When you add nvim-cmp, luasnip, etc. Neovim now has *more* capabilities.
     --  So, we create new capabilities with nvim cmp, and then broadcast that to the servers.
-    local capabilities = vim.lsp.protocol.make_client_capabilities()
-    capabilities = vim.tbl_deep_extend('force', capabilities, require('cmp_nvim_lsp').default_capabilities())
+    vim.lsp.config('*', { capabilities = require('blink.cmp').get_lsp_capabilities() })
 
     local function add_ruby_deps_command(client, bufnr)
       vim.api.nvim_buf_create_user_command(bufnr, 'ShowRubyDeps', function(opts)
@@ -235,13 +228,22 @@ return { -- LSP Configuration & Plugins
         },
       },
       -- ['csharp-language-server@0.10.0'] = {},
-      rubocop = {},
+      -- the project's own rubocop (Gemfile version), and only where the Gemfile has it
+      rubocop = {
+        cmd = { 'bundle', 'exec', 'rubocop', '--lsp' },
+        root_dir = function(bufnr, on_dir)
+          local root = vim.fs.root(bufnr, 'Gemfile.lock')
+          if root and vim.fn.readblob(root .. '/Gemfile.lock'):find('\n    rubocop ', 1, true) then
+            on_dir(root)
+          end
+        end,
+      },
       ruby_lsp = {
         on_attach = function(client, buffer)
           add_ruby_deps_command(client, buffer)
         end,
       },
-      marksman = { filetype = { 'markdown', 'markdown.mdx', 'org' } },
+      marksman = {},
       html = {},
       terraformls = {},
       templ = {},
@@ -266,38 +268,20 @@ return { -- LSP Configuration & Plugins
     require('mason-tool-installer').setup { ensure_installed = ensure_installed }
 
 
-    -- Custom Angular Language Server setup
-    local configs = require('lspconfig.configs')
-    if not configs.angularls then
-      configs.angularls = {
-        default_config = {
-          cmd = { 'npx', '@angular/language-server', '--stdio' },
-          filetypes = { 'typescript', 'html', 'typescriptreact', 'typescript.tsx' },
-          root_dir = require('lspconfig.util').root_pattern('angular.json', 'project.json'),
-          settings = {}
-        }
-      }
+    -- Server settings above are merged into nvim-lspconfig's defaults (vim.lsp.config, Nvim 0.11+).
+    for name, config in pairs(servers) do
+      vim.lsp.config(name, config)
     end
-    require('lspconfig').angularls.setup{}
 
-    -- Setup C# Language Server with dynamic version selection
+    -- C# with dynamic csharp-ls version selection (replaces the stock csharp_ls)
     if vim.fn.executable 'dotnet' == 1 then
       require('custom.csharp-lsp').setup()
     end
 
+    -- Enables every server installed through Mason (angularls, bashls, … included).
     require('mason-lspconfig').setup {
       ensure_installed = {},
-      automatic_installation = true,
-      handlers = {
-        function(server_name)
-          local server = servers[server_name] or {}
-          -- This handles overriding only values explicitly passed
-          -- by the server configuration above. Useful when disabling
-          -- certain features of an LSP (for example, turning off formatting for tsserver)
-          server.capabilities = vim.tbl_deep_extend('force', {}, capabilities, server.capabilities or {})
-          require('lspconfig')[server_name].setup(server)
-        end,
-      },
+      automatic_enable = { exclude = { 'csharp_ls', 'stylua' } }, -- stylua: conform formats
     }
   end,
 }

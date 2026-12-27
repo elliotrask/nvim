@@ -1,6 +1,6 @@
 -- Inspect tables from the cached schema: hover (K) and a Telescope picker.
 local sqlcmd = require 'custom.sqlcmd'
-local schema = require 'custom.sqlcmd_cmp'
+local schema = require 'custom.sqlcmd_schema'
 
 local M = {}
 

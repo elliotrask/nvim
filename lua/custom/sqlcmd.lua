@@ -640,7 +640,7 @@ local function execute(sql, conn)
         set_lines(r, vim.list_extend({ header, '' }, body))
       end
       if res.code == 0 and not job.cancelled then
-        require('custom.sqlcmd_cmp').load(conn, function() end) -- warm completion cache
+        require('custom.sqlcmd_schema').load(conn, function() end) -- warm completion cache
       end
       vim.cmd.redrawstatus { bang = true }
     end)
@@ -769,14 +769,14 @@ function M.setup(opts)
         callback = function()
           local c = M.current_connection(ev.buf)
           if c and c.database and c.database ~= '' then
-            require('custom.sqlcmd_cmp').load(c, function() end)
+            require('custom.sqlcmd_schema').load(c, function() end)
           end
         end,
       })
-      -- register the completion source lazily (cmp itself is lazy-loaded)
-      if not M._cmp_registered then
-        M._cmp_registered = true
-        require('custom.sqlcmd_cmp').setup()
+      -- :SqlSchemaRefresh (completion itself is the blink source custom.sqlcmd_blink)
+      if not M._schema_registered then
+        M._schema_registered = true
+        require('custom.sqlcmd_schema').setup()
       end
     end,
   })
